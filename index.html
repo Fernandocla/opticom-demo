@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OptiCom · Démo</title>
+<meta name="claude:search" content="Démonstration d’une plateforme de suivi commercial remplie de données d’exemple : dashboard de prospection du jour, liste des prospects, clients et commissions, et vue agence de l’équipe. Application mobile bleu marine à onglets, de type mini CRM. Rien n’est enregistré.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f5f9,#0d1424);--card:light-dark(#fff,#16203a);--ink:light-dark(#1b2d5b,#e8edf8);--mute:light-dark(#5a6788,#9aa6c4);--line:light-dark(#d5dbe8,#2a3656);--navy:#1b2d5b;--green:light-dark(#1f7a1f,#5cc85c);--gbg:light-dark(#e3f2e3,#1c3a24);--amber:#f5a623;--abg:light-dark(#fdf0d9,#3d2f12);--atx:light-dark(#8a5a00,#f5c46b);--red:light-dark(#b42318,#ff8a80);--rbg:light-dark(#fde7e5,#3d1a1a);--gray:light-dark(#eef1f6,#222c48)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--navy);color:#fff;padding:22px 20px 20px}
+header .in,main{max-width:760px;margin:0 auto}
+header h1{margin:0;font-size:28px;line-height:1.1;font-weight:800}
+header p{margin:6px 0 0;color:#c9d3ec;font-size:15px}
+main{padding:16px 16px 110px}
+.card{background:var(--card);border-radius:16px;padding:16px 18px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:14px}
+.grid .card{margin:0}
+.lbl{color:var(--mute);font-size:14px}
+.big{font-size:30px;font-weight:800;line-height:1.15}
+.green{color:var(--green)}
+.bar{height:10px;background:var(--gray);border-radius:9px;margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--green);border-radius:9px}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.row b{white-space:nowrap}
+label{display:block;color:var(--mute);font-size:14px;margin:10px 0 4px}
+input,select,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:11px 12px;min-height:46px}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid var(--amber);outline-offset:1px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:10px 16px;font-weight:700}
+.primary{background:var(--amber);color:#1b2d5b;width:100%;margin-top:16px;font-size:18px}
+.ghost{background:var(--gray);color:var(--ink)}
+.ok{background:var(--green);color:#fff}
+.sm{min-height:36px;padding:6px 12px;font-size:14px}
+.sec{color:var(--mute);font-size:15px;margin:18px 2px 10px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.item h3{margin:0;font-size:18px}
+.item .meta{color:var(--mute);font-size:14px;margin-top:2px}
+.item .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.pill{font-size:13px;font-weight:700;border-radius:20px;padding:3px 11px;white-space:nowrap;background:var(--gray);color:var(--mute)}
+.p-Intéressé,.p-Client{background:var(--gbg);color:var(--green)}
+.p-Àrappeler{background:var(--abg);color:var(--atx)}
+.p-Injoignable,.p-Pasintéressé,.p-Expiré{background:var(--rbg);color:var(--red)}
+.alert{border-left:5px solid var(--amber)}
+.alert.late{border-left-color:var(--red)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.chips button{flex:none;background:var(--card);color:var(--mute);border:1.5px solid var(--line);font-weight:600;font-size:14px;min-height:38px}
+.chips button[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;z-index:5}
+nav .in{display:flex;width:100%;max-width:760px}
+nav button{flex:1;background:none;border-radius:0;border-top:4px solid transparent;color:var(--mute);font-size:15px;padding:12px 6px 16px;line-height:1.2}
+@media(max-width:480px){nav button{font-size:13px;padding-inline:4px}}
+nav button[aria-current=page]{color:var(--green);border-top-color:var(--green)}
+nav .badge{display:inline-block;min-width:20px;padding:0 6px;border-radius:10px;background:var(--red);color:#fff;font-size:12px;margin-left:4px}
+.empty{color:var(--mute);text-align:center;padding:26px 10px}
+dialog{border:0;border-radius:18px;padding:0;width:min(520px,94vw);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:#0b1430aa}
+dialog form{padding:20px}
+dialog h2{margin:0 0 4px;font-size:22px}
+.dacts{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}
+.note{font-size:13px;color:var(--mute);margin-top:8px}
+.toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 18px;border-radius:12px;font-size:15px;z-index:9;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line)}
+th{color:var(--mute);font-weight:600;font-size:13px}
+td.n,th.n{text-align:right;white-space:nowrap}
+.scroll{overflow-x:auto}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div style="background:#f5a623;color:#1b2d5b;text-align:center;font-size:14px;font-weight:600;padding:7px 12px">Version démo · données d’exemple, rien n’est enregistré</div>
+<header><div class="in"><h1 id="title">OptiCom</h1><p id="sub">Connexion en cours…</p></div></header>
+<main id="main"></main>
+<nav id="nav" hidden><div class="in" id="navin"></div></nav>
+<div class="toast" id="toast" role="status"></div>
+
+<dialog id="dlg"><form id="dform" method="dialog"></form></dialog>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const FONCTIONS=['Promoteur','Directeur / gérant','Représentant','Employé','Autre'];
+const CANAUX=['WhatsApp','Appel','E-mail','Facebook','Instagram','LinkedIn','Visite','Autre'];
+const STATUTS=['Prospecté','Intéressé','À rappeler','Injoignable','Pas intéressé'];
+const OBJ=50, MIN=30, ALERT_DAYS=7;
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>iso(new Date());
+const parse=s=>{const [y,m,d]=String(s).split('-').map(Number);return new Date(y,m-1,d)};
+const fr=s=>s?parse(s).toLocaleDateString('fr-FR'):'—';
+const addMonths=(s,n)=>{const d=parse(s);d.setMonth(d.getMonth()+Number(n||0));return iso(d)};
+const daysTo=s=>Math.round((parse(s)-parse(today()))/864e5);
+const money=n=>Math.round(Number(n)||0).toLocaleString('fr-FR').replace(/ | /g,' ')+' FCFA';
+const cls=s=>'p-'+String(s).replace(/\s/g,'');
+const MOIS=new Date().toLocaleDateString('fr-FR',{month:'long'});
+const monthKey=s=>String(s||'').slice(0,7);
+const curMonth=today().slice(0,7);
+
+let db=null,user=null,me=null,isAdmin=false;
+let profile=null,prospects=[],tab='dashboard',filter='Tous',pq='',cq='';
+let team=null; // admin data
+
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200)}
+
+// --- derived data
+const clients=()=>prospects.filter(p=>p.statut==='Client');
+function endDate(c){return addMonths(c.dateSouscription,(Number(c.duree)||12)*(1+(Number(c.renouvellements)||0)))}
+function commission(c){const m=Number(c.montant)||0;return {sig:m*.10,ren:m*.05*(Number(c.renouvellements)||0)}}
+function sigThisMonth(list){return list.filter(c=>monthKey(c.dateSouscription)===curMonth)}
+function renThisMonth(list){return list.flatMap(c=>(c.histRenouv||[]).filter(d=>monthKey(d)===curMonth).map(()=>c))}
+function alerts(list){return list.map(c=>({c,end:endDate(c),d:daysTo(endDate(c))})).filter(x=>x.d<=ALERT_DAYS).sort((a,b)=>a.d-b.d)}
+
+// --- DB
+const base=()=>'crm/'+me;
+async function saveProfile(p){profile=p}
+async function saveProspect(p){return p.id||('p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6))}
+async function delProspect(id){}
+
+// --- Render shell
+function setHeader(t,s){$('#title').textContent=t;$('#sub').textContent=s}
+function renderNav(){
+  const al=alerts(clients()).length;
+  const tabs=profile?[['dashboard','Dashboard'],['prospects','Prospects'],['clients','Clients &amp; Commissions'+(al?'<span class="badge">'+al+'</span>':'')]]:[];
+  if(isAdmin)tabs.push(['agence','Vue agence']);
+  $('#navin').innerHTML=tabs.map(([k,l])=>`<button data-tab="${k}" ${tab===k?'aria-current="page"':''}>${l}</button>`).join('');
+  $('#nav').hidden=false;
+}
+function render(){
+  if(!profile&&!(isAdmin&&tab==='agence')){renderOnboard();return}
+  renderNav();
+  ({dashboard:renderDash,prospects:renderProspects,clients:renderClients,agence:renderAgence})[tab]();
+  if(location.hash.slice(1)!==tab)history.replaceState(null,'','#'+tab);
+}
+
+function renderOnboard(){
+  setHeader('Bienvenue sur OptiCom','Créez votre profil commercial');
+  $('#nav').hidden=true;
+  $('#main').innerHTML=`<form class="card" id="onb">
+    <p style="margin-top:0">Vous êtes connecté avec votre compte Claude. Renseignez votre profil : vos prospects et votre portefeuille client resteront visibles uniquement par vous et par l’agence.</p>
+    <label for="o-prenom">Prénom</label><input id="o-prenom" required autocomplete="given-name">
+    <label for="o-nom">Nom</label><input id="o-nom" required autocomplete="family-name">
+    <label for="o-pseudo">Pseudo / identifiant commercial</label><input id="o-pseudo" required placeholder="Ex. COM-07">
+    <label for="o-tel">Téléphone</label><input id="o-tel" type="tel" placeholder="+229 …">
+    <button class="primary">Créer mon espace</button>${isAdmin?'<button type="button" class="ghost" data-tab="agence" style="width:100%;margin-top:10px">Je suis l’agence : aller à la vue agence</button>':''}</form>`;
+}
+
+function renderDash(){
+  const t=today(),list=prospects.filter(p=>p.date===t);
+  const cl=clients(),newC=sigThisMonth(cl),ren=renThisMonth(cl);
+  const caMonth=newC.reduce((s,c)=>s+(+c.montant||0),0)+ren.reduce((s,c)=>s+(+c.montant||0),0);
+  const sig=newC.reduce((s,c)=>s+(+c.montant||0)*.1,0),rv=ren.reduce((s,c)=>s+(+c.montant||0)*.05,0);
+  const cnt=s=>prospects.filter(p=>p.statut===s).length;
+  const al=alerts(cl);
+  setHeader('Bonjour, '+(profile.prenom||''),new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}).replace(/^./,c=>c.toUpperCase())+` · Objectif : ${MIN} à ${OBJ} prospects/jour`);
+  const pct=Math.min(100,list.length/OBJ*100);
+  $('#main').innerHTML=`
+  <div class="card"><div class="row"><span class="lbl">Prospectés aujourd’hui</span><b class="big" style="font-size:22px">${list.length} / ${OBJ}</b></div>
+    <div class="bar"><i style="width:${pct}%"></i></div>
+    <div class="note">${list.length>=MIN?'Objectif minimum atteint, bravo.':`Encore ${MIN-list.length} pour atteindre le minimum de ${MIN}.`}</div></div>
+  ${al.length?`<div class="card alert ${al[0].d<0?'late':''}"><b>${al.length} client${al.length>1?'s':''} à relancer</b><div class="note" style="margin:4px 0 10px">Abonnement terminé ou qui se termine dans les ${ALERT_DAYS} jours.</div><button class="sm ghost" data-tab="clients">Voir les relances</button></div>`:''}
+  <div class="grid">
+    <div class="card"><div class="lbl">À rappeler</div><div class="big">${cnt('À rappeler')}</div></div>
+    <div class="card"><div class="lbl">Intéressés</div><div class="big">${cnt('Intéressé')}</div></div>
+    <div class="card"><div class="lbl">Injoignables</div><div class="big">${cnt('Injoignable')}</div></div>
+    <div class="card"><div class="lbl">Nouveaux clients (mois)</div><div class="big">${newC.length}</div></div>
+  </div>
+  <div class="card"><div class="lbl">Chiffre d’affaires généré · ${MOIS}</div><div class="big">${money(caMonth)}</div></div>
+  <div class="card"><div class="lbl">Commissions gagnées · ${MOIS}</div><div class="big green">${money(sig+rv)}</div>
+    <div class="row" style="margin-top:8px"><span>Signatures (10 %)</span><b>${money(sig)}</b></div>
+    <div class="row"><span>Renouvellements (5 %)</span><b>${money(rv)}</b></div></div>
+  <div class="card"><div class="row"><span class="lbl">Prospects au total</span><b>${prospects.filter(p=>p.statut!=='Client').length}</b></div><div class="row"><span class="lbl">Clients au portefeuille</span><b>${cl.length}</b></div><div class="row"><span class="lbl">Taux de conversion</span><b>${prospects.length?Math.round(cl.length/prospects.length*100):0} %</b></div></div>`;
+}
+
+function prospectCard(p){
+  return `<div class="card item" data-id="${esc(p.id)}"><div class="row"><h3>${esc(p.entreprise)}</h3><span class="pill ${cls(p.statut)}">${esc(p.statut)}</span></div>
+  <div class="meta">${esc(p.interlocuteur||'—')} · ${esc(p.fonction)} · ${esc(p.canal)}</div>
+  <div class="meta">${esc(p.telephone||'')}${p.telephone?' · ':''}Prospecté le ${fr(p.date)}</div>
+  ${p.note?`<div class="note">${esc(p.note)}</div>`:''}
+  <div class="acts"><select class="sm st" aria-label="Changer le statut" style="width:auto;min-height:36px;padding:4px 10px;font-size:14px">${STATUTS.map(s=>`<option ${s===p.statut?'selected':''}>${s}</option>`).join('')}</select>
+  <button class="sm ok conv">Convertir en client</button><button class="sm ghost edit">Modifier</button></div></div>`;
+}
+function renderProspects(){
+  setHeader('Prospection du jour','Date ajoutée automatiquement · '+fr(today()));
+  const t=today(),open=prospects.filter(p=>p.statut!=='Client');
+  const q=pq.toLowerCase();
+  let list=open.filter(p=>(filter==='Tous'||(filter==="Aujourd’hui"?p.date===t:p.statut===filter))&&(!q||(p.entreprise+' '+p.interlocuteur+' '+p.telephone).toLowerCase().includes(q)));
+  list.sort((a,b)=>(b.date+b.ts).localeCompare(a.date+a.ts));
+  const f=["Aujourd’hui",'Tous',...STATUTS];
+  $('#main').innerHTML=`
+  <form class="card" id="padd">${prospectFields({})}<button class="primary">+ Ajouter le prospect</button></form>
+  <div class="sec"><span>Mes prospects (${list.length})</span></div>
+  <input id="pq" type="search" placeholder="Rechercher une entreprise, un nom, un numéro" value="${esc(pq)}" style="margin-bottom:10px">
+  <div class="chips">${f.map(x=>`<button type="button" data-f="${x}" aria-pressed="${x===filter}">${x}</button>`).join('')}</div>
+  <div style="margin-top:12px">${list.map(prospectCard).join('')||'<div class="card empty">Aucun prospect ici pour l’instant.</div>'}</div>`;
+}
+function prospectFields(p){
+  return `<label for="f-ent">Nom de l’entreprise</label><input id="f-ent" name="entreprise" required placeholder="Ex. Entreprise A" value="${esc(p.entreprise)}">
+  <label for="f-int">Interlocuteur contacté</label><input id="f-int" name="interlocuteur" placeholder="Nom et prénom" value="${esc(p.interlocuteur)}">
+  <div class="two"><div><label for="f-fn">Fonction</label><select id="f-fn" name="fonction">${FONCTIONS.map(x=>`<option ${x===p.fonction?'selected':''}>${x}</option>`).join('')}</select></div>
+  <div><label for="f-tel">Téléphone / contact</label><input id="f-tel" name="telephone" placeholder="+229 …" value="${esc(p.telephone)}"></div>
+  <div><label for="f-can">Canal</label><select id="f-can" name="canal">${CANAUX.map(x=>`<option ${x===p.canal?'selected':''}>${x}</option>`).join('')}</select></div>
+  <div><label for="f-st">Statut</label><select id="f-st" name="statut">${STATUTS.map(x=>`<option ${x===p.statut?'selected':''}>${x}</option>`).join('')}</select></div></div>
+  <label for="f-note">Note (facultatif)</label><input id="f-note" name="note" placeholder="Ex. rappeler jeudi matin" value="${esc(p.note)}">`;
+}
+
+function renderClients(){
+  setHeader('Clients & Commissions','Bascule auto. Prospect → Client à la souscription');
+  const cl=clients();
+  const ca=cl.reduce((s,c)=>s+(+c.montant||0)*(1+(+c.renouvellements||0)),0);
+  const com=cl.reduce((s,c)=>{const k=commission(c);return s+k.sig+k.ren},0);
+  const al=alerts(cl);
+  const q=cq.toLowerCase();
+  const list=cl.filter(c=>!q||(c.entreprise+' '+c.offre).toLowerCase().includes(q)).sort((a,b)=>b.dateSouscription.localeCompare(a.dateSouscription));
+  $('#main').innerHTML=`
+  <div class="grid"><div class="card"><div class="lbl">CA total généré</div><div class="big">${money(ca)}</div></div>
+  <div class="card"><div class="lbl">Commissions totales</div><div class="big green">${money(com)}</div></div></div>
+  ${al.length?`<div class="sec"><span>À relancer (${al.length})</span></div>`+al.map(({c,end,d})=>`<div class="card item alert ${d<0?'late':''}" data-id="${esc(c.id)}"><div class="row"><h3>${esc(c.entreprise)}</h3><span class="pill ${d<0?'p-Expiré':'p-Àrappeler'}">${d<0?'Expiré depuis '+(-d)+' j':d===0?'Expire aujourd’hui':'Expire dans '+d+' j'}</span></div>
+    <div class="meta">Fin d’abonnement le ${fr(end)} · ${esc(c.interlocuteur||'')} ${esc(c.telephone||'')}</div>
+    <div class="acts"><button class="sm ok renew">Renouvelé</button></div></div>`).join(''):''}
+  <div class="sec"><span>Détail par client (${list.length})</span></div>
+  <input id="cq" type="search" placeholder="Rechercher un client ou une offre" value="${esc(cq)}" style="margin-bottom:10px">
+  ${list.map(c=>{const k=commission(c),n=+c.renouvellements||0;return `<div class="card item" data-id="${esc(c.id)}"><div class="row"><h3>${esc(c.entreprise)}</h3><span class="pill p-Client">Client</span></div>
+    <div class="meta">Converti le ${fr(c.dateSouscription)} · Offre : ${esc(c.offre||'—')} · ${esc(c.duree)} mois</div>
+    <div class="meta">${esc(c.interlocuteur||'')} · ${esc(c.telephone||'')} · Fin le ${fr(endDate(c))}</div>
+    <div class="row" style="margin-top:8px"><span>Montant / abonnement</span><b>${money(c.montant)}</b></div>
+    <div class="row"><span>Commission signature 10 %</span><b>${money(k.sig)}</b></div>
+    <div class="row"><span>Renouvellements 5 % (×${n})</span><b>${money(k.ren)}</b></div>
+    <div class="acts"><button class="sm ok renew">+ Renouvellement</button><button class="sm ghost conv">Modifier</button></div></div>`}).join('')||'<div class="card empty">Aucun client pour l’instant. Convertissez un prospect depuis l’onglet Prospects.</div>'}`;
+}
+
+// --- Agency view (owner/editors)
+async function loadTeam(){team=[{id:'me',p:profile,ps:prospects},...DEMO_TEAM]}
+function renderAgence(){
+  setHeader('Vue agence','Toute l’équipe · visible par vous uniquement');
+  if(!team){$('#main').innerHTML='<div class="card empty">Chargement de l’équipe…</div>';loadTeam().then(()=>tab==='agence'&&renderAgence()).catch(()=>{$('#main').innerHTML='<div class="card empty">Impossible de charger l’équipe.</div>'});return}
+  const t=today();
+  const rows=team.map(m=>{const cl=m.ps.filter(p=>p.statut==='Client');return{m,today:m.ps.filter(p=>p.date===t).length,pros:m.ps.length-cl.length,cl:cl.length,newC:sigThisMonth(cl).length,com:cl.reduce((s,c)=>{const k=commission(c);return s+k.sig+k.ren},0),al:alerts(cl).length}});
+  const allCl=team.flatMap(m=>m.ps.filter(p=>p.statut==='Client').map(c=>({...c,_who:m.p.prenom+' '+(m.p.nom||'')})));
+  const al=alerts(allCl);
+  $('#main').innerHTML=`
+  <div class="grid"><div class="card"><div class="lbl">Commerciaux</div><div class="big">${team.length}</div></div>
+  <div class="card"><div class="lbl">Prospectés aujourd’hui</div><div class="big">${rows.reduce((s,r)=>s+r.today,0)}</div></div>
+  <div class="card"><div class="lbl">Clients au total</div><div class="big">${allCl.length}</div></div>
+  <div class="card"><div class="lbl">Relances urgentes</div><div class="big" style="color:var(--red)">${al.length}</div></div></div>
+  <div class="sec"><span>Équipe</span><button class="sm ghost" id="refresh">Actualiser</button></div>
+  <div class="card scroll"><table class="stack"><thead><tr><th>Commercial</th><th class="n">Aujourd’hui</th><th class="n">Prospects</th><th class="n">Clients</th><th class="n">Nouveaux (mois)</th><th class="n">Commissions</th></tr></thead><tbody>
+  ${rows.map(r=>`<tr><td><b>${esc(r.m.p.prenom)} ${esc(r.m.p.nom)}</b><br><span class="lbl">${esc(r.m.p.pseudo)}</span></td><td class="n">${r.today} / ${OBJ}</td><td class="n">${r.pros}</td><td class="n">${r.cl}</td><td class="n">${r.newC}</td><td class="n">${money(r.com)}</td></tr>`).join('')||'<tr><td colspan="6" class="empty">Aucun commercial inscrit pour l’instant.</td></tr>'}
+  </tbody></table></div>
+  <div class="sec"><span>Clients à relancer par l’agence (${al.length})</span></div>
+  ${al.map(({c,end,d})=>`<div class="card item alert ${d<0?'late':''}"><div class="row"><h3>${esc(c.entreprise)}</h3><span class="pill ${d<0?'p-Expiré':'p-Àrappeler'}">${d<0?'Expiré':'J−'+d}</span></div><div class="meta">Fin le ${fr(end)} · ${esc(c.interlocuteur||'')} ${esc(c.telephone||'')} · Commercial : ${esc(c._who)}</div></div>`).join('')||'<div class="card empty">Aucune relance urgente.</div>'}
+  <div class="sec"><span>Base clients complète (${allCl.length})</span><button class="sm ghost" id="copycsv">Copier en CSV</button></div>
+  <div class="card scroll"><table class="stack"><thead><tr><th>Entreprise</th><th>Contact</th><th>Offre</th><th class="n">Montant</th><th>Fin</th><th>Commercial</th></tr></thead><tbody>
+  ${allCl.map(c=>`<tr><td>${esc(c.entreprise)}</td><td>${esc(c.interlocuteur)} ${esc(c.telephone)}</td><td>${esc(c.offre)}</td><td class="n">${money(c.montant)}</td><td>${fr(endDate(c))}</td><td>${esc(c._who)}</td></tr>`).join('')}
+  </tbody></table></div>`;
+  $('#refresh').onclick=()=>{team=null;renderAgence()};
+  $('#copycsv').onclick=async()=>{const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const csv=['Entreprise;Interlocuteur;Fonction;Téléphone;Canal;Offre;Montant;Date souscription;Fin abonnement;Commercial',...allCl.map(c=>[c.entreprise,c.interlocuteur,c.fonction,c.telephone,c.canal,c.offre,c.montant,c.dateSouscription,endDate(c),c._who].map(q).join(';'))].join('\n');try{await navigator.clipboard.writeText(csv);toast('Copié : collez-le dans Google Sheets ou Excel')}catch{toast('Copie refusée par le navigateur')}};
+}
+
+// --- Dialogs
+function openConvert(p){
+  const f=$('#dform'),c=p.statut==='Client';
+  f.innerHTML=`<h2>${c?'Modifier le client':'Convertir en client'}</h2><div class="lbl">${esc(p.entreprise)}</div>
+  <label for="c-offre">Offre(s) souscrite(s)</label><input id="c-offre" name="offre" required placeholder="Ex. Pack Visibilité" value="${esc(p.offre)}">
+  <div class="two"><div><label for="c-mt">Montant / abonnement (FCFA)</label><input id="c-mt" name="montant" type="number" min="0" step="1000" required value="${esc(p.montant)}"></div>
+  <div><label for="c-dur">Durée (mois)</label><select id="c-dur" name="duree">${[1,3,6,12,24].map(n=>`<option value="${n}" ${String(n)===String(p.duree||12)?'selected':''}>${n} mois</option>`).join('')}</select></div></div>
+  <label for="c-date">Date de souscription</label><input id="c-date" name="dateSouscription" type="date" required value="${esc(p.dateSouscription||today())}">
+  <div class="note">Vous recevrez une alerte ${ALERT_DAYS} jours avant la fin de l’abonnement pour relancer le client.</div>
+  <div class="dacts">${c?'<button type="button" class="ghost" id="unconv">Repasser en prospect</button>':''}<button type="button" class="ghost" value="x" id="cancel">Annuler</button><button class="ok">${c?'Enregistrer':'Valider la souscription'}</button></div>`;
+  f.onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(f));const n={...p,...d,montant:Number(d.montant)||0,statut:'Client',renouvellements:p.renouvellements||0,histRenouv:p.histRenouv||[]};await persist(n,c?'Client mis à jour':'Bravo ! '+p.entreprise+' est maintenant client');$('#dlg').close()};
+  $('#cancel').onclick=()=>$('#dlg').close();
+  if(c)$('#unconv').onclick=async()=>{await persist({...p,statut:'Intéressé'},'Repassé en prospect');$('#dlg').close()};
+  $('#dlg').showModal();
+}
+function openEdit(p){
+  const f=$('#dform');
+  f.innerHTML=`<h2>Modifier le prospect</h2>${prospectFields(p)}<label for="f-date">Date de prospection</label><input id="f-date" name="date" type="date" value="${esc(p.date)}">
+  <div class="dacts"><button type="button" class="ghost" id="del" style="color:var(--red);margin-right:auto">Supprimer</button><button type="button" class="ghost" id="cancel">Annuler</button><button class="ok">Enregistrer</button></div>`;
+  f.onsubmit=async e=>{e.preventDefault();await persist({...p,...Object.fromEntries(new FormData(f))},'Prospect mis à jour');$('#dlg').close()};
+  $('#cancel').onclick=()=>$('#dlg').close();
+  $('#del').onclick=async()=>{if($('#del').dataset.sure){await delProspect(p.id);prospects=prospects.filter(x=>x.id!==p.id);$('#dlg').close();render();toast('Prospect supprimé')}else{$('#del').dataset.sure=1;$('#del').textContent='Confirmer la suppression'}};
+  $('#dlg').showModal();
+}
+async function persist(p,msg){
+  try{const id=await saveProspect(p);const n={...p,id};const i=prospects.findIndex(x=>x.id===id);i<0?prospects.push(n):prospects[i]=n;render();toast(msg)}
+  catch(e){toast('Enregistrement impossible, réessayez')}
+}
+
+// --- Events
+document.addEventListener('click',async e=>{
+  const t=e.target.closest('[data-tab]');if(t){tab=t.dataset.tab;render();scrollTo(0,0);return}
+  const fb=e.target.closest('[data-f]');if(fb){filter=fb.dataset.f;render();return}
+  const card=e.target.closest('.item[data-id]');if(!card)return;
+  const p=prospects.find(x=>x.id===card.dataset.id);if(!p)return;
+  if(e.target.closest('.conv'))openConvert(p);
+  else if(e.target.closest('.edit'))openEdit(p);
+  else if(e.target.closest('.renew')){const h=[...(p.histRenouv||[]),today()];await persist({...p,renouvellements:(+p.renouvellements||0)+1,histRenouv:h},'Renouvellement enregistré (+5 %)')}
+});
+document.addEventListener('change',async e=>{
+  if(e.target.matches('.st')){const p=prospects.find(x=>x.id===e.target.closest('.item').dataset.id);if(p)await persist({...p,statut:e.target.value},'Statut mis à jour')}
+});
+document.addEventListener('input',e=>{
+  if(e.target.id==='pq'||e.target.id==='cq'){const id=e.target.id,pos=e.target.selectionStart;id==='pq'?pq=e.target.value:cq=e.target.value;render();const el=document.getElementById(id);el.focus();el.setSelectionRange(pos,pos)}
+});
+document.addEventListener('submit',async e=>{
+  if(e.target.id==='onb'){e.preventDefault();try{await saveProfile({prenom:$('#o-prenom').value.trim(),nom:$('#o-nom').value.trim(),pseudo:$('#o-pseudo').value.trim(),telephone:$('#o-tel').value.trim(),inscrit:today()});render()}catch{toast('Enregistrement impossible, réessayez')}}
+  if(e.target.id==='padd'){e.preventDefault();const d=Object.fromEntries(new FormData(e.target));await persist({...d,date:today(),ts:String(Date.now())},'Prospect ajouté');}
+});
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(['dashboard','prospects','clients'].includes(h)||(h==='agence'&&isAdmin)){tab=h;render()}});
+
+// --- Démo : données d'exemple en mémoire
+const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
+const ENT=['Boulangerie Le Fournil','Pharmacie Étoile','Hôtel Azur','Garage Excellence','Clinique Sainte Grâce','Restaurant Chez Mama','Agence Immo Prestige','Boutique Élégance','École Les Lauriers','Supermarché Bon Prix','Salon Beauté Divine','Cabinet Juris Conseil','Quincaillerie Moderne','Imprimerie Rapide','Pressing Royal','Auto-École Succès','Café des Arts','Studio Fitness Pro','Librairie Savoir','Traiteur Saveurs','Opticien Vision Claire','Banque Proxi Crédit','Menuiserie Bois Noble','Transit Express','Lycée Horizon','Spa Zen','Bijouterie Or Pur','Électro Plus','Tailleur Élite','Maquis Le Palmier','Cyber Net Café','Pâtisserie Douceurs','Ferme Bio Ouémé','Location Autos Confort','Clinique Dentaire Sourire','Hôtel Les Cocotiers','Mode Ankara','Cosmétiques Naturelle'];
+const NOMS=['M. Agossou','Mme Houngbo','M. Dossou','Mme Adjovi','M. Kpadonou','Mme Akakpo','M. Sossa','Mme Tchibozo','M. Ahouandjinou','Mme Gbaguidi','M. Zinsou','Mme Hounkpatin'];
+const pick=(a,i)=>a[i%a.length];
+let seq=0;
+function mk(i,date,statut){return{id:'d'+(seq++),entreprise:pick(ENT,i),interlocuteur:pick(NOMS,i*7+3),fonction:pick(FONCTIONS,i*3),telephone:'+229 01 '+String(90+i%10)+' '+String(10+i*7%89).padStart(2,'0')+' '+String(20+i*13%79).padStart(2,'0')+' '+String(11+i*5%88).padStart(2,'0'),canal:pick(CANAUX,i*5),statut,date,ts:String(1e12+i),note:''}}
+const ST=['Prospecté','Prospecté','Intéressé','À rappeler','Injoignable','Prospecté','Pas intéressé','À rappeler'];
+function client(i,sous,offre,montant,duree,ren){const c=mk(i,sous,'Client');return{...c,offre,montant,duree:String(duree),dateSouscription:sous,renouvellements:ren,histRenouv:ren?[ago(3)]:[]}}
+function demoSet(n,base){const out=[];for(let i=0;i<n;i++)out.push(mk(base+i,today(),pick(ST,i)));for(let i=0;i<14;i++)out.push(mk(base+40+i,ago(1+i%6),pick(ST,i+3)));return out}
+prospects=[...demoSet(32,0),
+  client(5,ago(3),'Pack Visibilité',150000,12,0),
+  client(11,ago(9),'Gestion réseaux sociaux',90000,3,0),
+  client(17,ago(85),'Site vitrine + SEO',250000,3,0),
+  client(23,ago(178),'Pack Visibilité',150000,6,0),
+  client(29,ago(60),'Shooting photo + Pub Facebook',120000,1,1)];
+profile={prenom:'Aïcha',nom:'Kouassi',pseudo:'COM-07'};
+const DEMO_TEAM=[
+  {id:'t1',p:{prenom:'Jean',nom:'Hounsou',pseudo:'COM-02'},ps:[...demoSet(41,100),client(110,ago(4),'Gestion réseaux sociaux',90000,3,0),client(115,ago(88),'Pack Visibilité',150000,3,0)]},
+  {id:'t2',p:{prenom:'Grâce',nom:'Mensah',pseudo:'COM-05'},ps:[...demoSet(18,200),client(205,ago(20),'Site vitrine + SEO',250000,12,0)]}];
+isAdmin=true;
+{const h=location.hash.slice(1);if(['dashboard','prospects','clients','agence'].includes(h))tab=h}
+render();
+}
+</script>
+</body>
+</html>
