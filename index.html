@@ -115,10 +115,13 @@ function toast(t,label,fn){const e=$('#toast');e.textContent=t;if(label){const b
 
 // --- derived data
 const clients=()=>prospects.filter(p=>p.statut==='Client');
-function endDate(c){return addMonths(c.dateSouscription,(Number(c.duree)||12)*(1+(Number(c.renouvellements)||0)))}
-function commission(c){const m=Number(c.montant)||0;return {sig:m*.10,ren:m*.05*(Number(c.renouvellements)||0)}}
+function hist(c){return (c.histRenouv||[]).map(h=>typeof h==='string'?{date:h,offre:c.offre,montant:+c.montant||0,duree:String(c.duree||12)}:h)}
+function endBefore(c,k){let e=addMonths(c.dateSouscription,Number(c.duree)||12);for(const h of hist(c).slice(0,k)){const st=h.date>e?h.date:e;e=addMonths(st,Number(h.duree)||12)}return e}
+function endDate(c){return endBefore(c,hist(c).length)}
+function commission(c){const m=Number(c.montant)||0;return {sig:m*.10,ren:hist(c).reduce((s,h)=>s+(+h.montant||0)*.05,0)}}
+function caClient(c){return (+c.montant||0)+hist(c).reduce((s,h)=>s+(+h.montant||0),0)}
 function sigThisMonth(list){return list.filter(c=>monthKey(c.dateSouscription)===curMonth)}
-function renThisMonth(list){return list.flatMap(c=>(c.histRenouv||[]).filter(d=>monthKey(d)===curMonth).map(()=>c))}
+function renThisMonth(list){return list.flatMap(c=>hist(c).filter(h=>monthKey(h.date)===curMonth))}
 function alerts(list){return list.map(c=>({c,end:endDate(c),d:daysTo(endDate(c))})).filter(x=>x.d<=ALERT_DAYS).sort((a,b)=>a.d-b.d)}
 
 // --- DB
@@ -158,8 +161,8 @@ function renderOnboard(){
 function renderDash(){
   const t=today(),list=prospects.filter(p=>p.date===t);
   const cl=clients(),newC=sigThisMonth(cl),ren=renThisMonth(cl);
-  const caMonth=newC.reduce((s,c)=>s+(+c.montant||0),0)+ren.reduce((s,c)=>s+(+c.montant||0),0);
-  const sig=newC.reduce((s,c)=>s+(+c.montant||0)*.1,0),rv=ren.reduce((s,c)=>s+(+c.montant||0)*.05,0);
+  const caMonth=newC.reduce((s,c)=>s+(+c.montant||0),0)+ren.reduce((s,h)=>s+(+h.montant||0),0);
+  const sig=newC.reduce((s,c)=>s+(+c.montant||0)*.1,0),rv=ren.reduce((s,h)=>s+(+h.montant||0)*.05,0);
   const cnt=s=>prospects.filter(p=>p.statut===s).length;
   const al=alerts(cl);
   setHeader('Bonjour, '+(profile.prenom||''),new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}).replace(/^./,c=>c.toUpperCase())+` · Objectif : ${MIN} à ${OBJ} prospects/jour`);
@@ -217,7 +220,7 @@ function prospectFields(p){
 function renderClients(){
   setHeader('Clients & Commissions','Bascule auto. Prospect → Client à la souscription');
   const cl=clients();
-  const ca=cl.reduce((s,c)=>s+(+c.montant||0)*(1+(+c.renouvellements||0)),0);
+  const ca=cl.reduce((s,c)=>s+caClient(c),0);
   const com=cl.reduce((s,c)=>{const k=commission(c);return s+k.sig+k.ren},0);
   const al=alerts(cl);
   const q=cq.toLowerCase();
@@ -230,12 +233,13 @@ function renderClients(){
     <div class="acts"><button class="sm ok renew">Renouvelé</button></div></div>`).join(''):''}
   <div class="sec"><span>Détail par client (${list.length})</span></div>
   <input id="cq" type="search" placeholder="Rechercher un client ou une offre" value="${esc(cq)}" style="margin-bottom:10px">
-  ${list.map(c=>{const k=commission(c),n=+c.renouvellements||0;return `<div class="card item" data-id="${esc(c.id)}"><div class="row"><h3>${esc(c.entreprise)}</h3><span class="pill p-Client">Client</span></div>
+  ${list.map(c=>{const k=commission(c),H=hist(c),n=H.length;return `<div class="card item" data-id="${esc(c.id)}"><div class="row"><h3>${esc(c.entreprise)}</h3><span class="pill p-Client">Client</span></div>
     <div class="meta">Converti le ${fr(c.dateSouscription)} · Offre : ${esc(c.offre||'—')} · ${esc(c.duree)} mois</div>
     <div class="meta">${esc(c.interlocuteur||'')} · ${esc(c.telephone||'')} · Fin le ${fr(endDate(c))}</div>
     <div class="row" style="margin-top:8px"><span>Montant / abonnement</span><b>${money(c.montant)}</b></div>
     <div class="row"><span>Commission signature 10 %</span><b>${money(k.sig)}</b></div>
     <div class="row"><span>Renouvellements 5 % (×${n})</span><b>${money(k.ren)}</b></div>
+    ${n?`<div class="note" style="margin-top:6px">${H.map((h,i)=>`Renouvellement ${i+1} · le ${fr(h.date)} · ${esc(h.offre||'—')} · ${esc(h.duree)} mois · ${money(h.montant)}`).join('<br>')}</div>`:''}
     <div class="acts"><button class="sm ok renew">+ Renouvellement</button>${n?'<button class="sm ghost unrenew">Annuler le dernier renouvellement</button>':''}<button class="sm ghost conv">Modifier</button></div></div>`}).join('')||'<div class="card empty">Aucun client pour l’instant. Convertissez un prospect depuis l’onglet Prospects.</div>'}`;
 }
 
@@ -282,6 +286,23 @@ function openConvert(p){
   if(c)$('#unconv').onclick=async()=>{await persist({...p,statut:'Intéressé'},'Repassé en prospect');$('#dlg').close()};
   $('#dlg').showModal();
 }
+function openRenew(p){
+  const f=$('#dform'),H=hist(p),last=H[H.length-1]||{offre:p.offre,montant:p.montant,duree:p.duree};
+  const offers=[...new Set(clients().flatMap(c=>[c.offre,...hist(c).map(h=>h.offre)]).filter(Boolean))];
+  f.innerHTML=`<h2>Renouvellement</h2><div class="lbl">${esc(p.entreprise)} · fin actuelle le ${fr(endDate(p))}</div>
+  <label for="r-date">Date du renouvellement</label><input id="r-date" name="date" type="date" required value="${today()}">
+  <label for="r-offre">Pack / offre renouvelé(e)</label><input id="r-offre" name="offre" list="r-offres" required placeholder="Ex. Pack Visibilité" value="${esc(last.offre)}">
+  <datalist id="r-offres">${offers.map(o=>`<option value="${esc(o)}">`).join('')}</datalist>
+  <div class="two"><div><label for="r-mt">Montant (FCFA)</label><input id="r-mt" name="montant" type="number" min="0" step="1000" required value="${esc(last.montant)}"></div>
+  <div><label for="r-dur">Durée (mois)</label><select id="r-dur" name="duree">${[1,3,6,12,24].map(n=>`<option value="${n}" ${String(n)===String(last.duree||12)?'selected':''}>${n} mois</option>`).join('')}</select></div></div>
+  <div class="note" id="r-info"></div>
+  <div class="dacts"><button type="button" class="ghost" id="cancel">Annuler</button><button class="ok">Valider le renouvellement</button></div>`;
+  const info=()=>{const d=$('#r-date').value||today(),e=endDate(p),st=d>e?d:e;$('#r-info').textContent=`Nouvelle fin d’abonnement : ${fr(addMonths(st,$('#r-dur').value))} · commission 5 % : ${money((+$('#r-mt').value||0)*.05)}`};
+  f.oninput=info;info();
+  f.onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(f));const h={date:d.date,offre:d.offre.trim(),montant:Number(d.montant)||0,duree:d.duree};const before={...p};$('#dlg').close();await persist({...p,histRenouv:[...H,h],renouvellements:H.length+1},'Renouvellement enregistré (+5 %)',()=>persist(before,'Renouvellement annulé'))};
+  $('#cancel').onclick=()=>$('#dlg').close();
+  $('#dlg').showModal();
+}
 function openEdit(p){
   const f=$('#dform');
   f.innerHTML=`<h2>Modifier le prospect</h2>${prospectFields(p)}<label for="f-date">Date de prospection</label><input id="f-date" name="date" type="date" value="${esc(p.date)}">
@@ -304,8 +325,8 @@ document.addEventListener('click',async e=>{
   const p=prospects.find(x=>x.id===card.dataset.id);if(!p)return;
   if(e.target.closest('.conv'))openConvert(p);
   else if(e.target.closest('.edit'))openEdit(p);
-  else if(e.target.closest('.renew')){const before={...p};const h=[...(p.histRenouv||[]),today()];await persist({...p,renouvellements:(+p.renouvellements||0)+1,histRenouv:h},'Renouvellement enregistré (+5 %)',()=>persist(before,'Renouvellement annulé'))}
-  else if(e.target.closest('.unrenew')){const n=+p.renouvellements||0;if(!n)return;const b=e.target.closest('.unrenew');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Confirmer l’annulation';return}await persist({...p,renouvellements:n-1,histRenouv:(p.histRenouv||[]).slice(0,-1)},'Dernier renouvellement annulé')}
+  else if(e.target.closest('.renew'))openRenew(p);
+  else if(e.target.closest('.unrenew')){const H=hist(p),n=H.length;if(!n)return;const b=e.target.closest('.unrenew');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Confirmer l’annulation';return}await persist({...p,renouvellements:n-1,histRenouv:H.slice(0,-1)},'Dernier renouvellement annulé')}
 });
 document.addEventListener('change',async e=>{
   if(e.target.matches('.st')){const p=prospects.find(x=>x.id===e.target.closest('.item').dataset.id);if(p)await persist({...p,statut:e.target.value},'Statut mis à jour')}
