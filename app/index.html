@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OptiCom · Espace commercial</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f5f9,#0d1424);--card:light-dark(#fff,#16203a);--ink:light-dark(#1b2d5b,#e8edf8);--mute:light-dark(#5a6788,#9aa6c4);--line:light-dark(#d5dbe8,#2a3656);--navy:#1b2d5b;--green:light-dark(#1f7a1f,#5cc85c);--gbg:light-dark(#e3f2e3,#1c3a24);--amber:#f5a623;--abg:light-dark(#fdf0d9,#3d2f12);--atx:light-dark(#8a5a00,#f5c46b);--red:light-dark(#b42318,#ff8a80);--rbg:light-dark(#fde7e5,#3d1a1a);--gray:light-dark(#eef1f6,#222c48)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--navy);color:#fff;padding:22px 20px 20px}
+header .in,main{max-width:760px;margin:0 auto}
+header h1{margin:0;font-size:28px;line-height:1.1;font-weight:800}
+header p{margin:6px 0 0;color:#c9d3ec;font-size:15px}
+main{padding:16px 16px 110px}
+.card{background:var(--card);border-radius:16px;padding:16px 18px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:14px}
+.grid .card{margin:0}
+.lbl{color:var(--mute);font-size:14px}
+.big{font-size:30px;font-weight:800;line-height:1.15}
+.green{color:var(--green)}
+.bar{height:10px;background:var(--gray);border-radius:9px;margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--green);border-radius:9px}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.row b{white-space:nowrap}
+label{display:block;color:var(--mute);font-size:14px;margin:10px 0 4px}
+input,select,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:11px 12px;min-height:46px}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid var(--amber);outline-offset:1px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:10px 16px;font-weight:700}
+.primary{background:var(--amber);color:#1b2d5b;width:100%;margin-top:16px;font-size:18px}
+.ghost{background:var(--gray);color:var(--ink)}
+.ok{background:var(--green);color:#fff}
+.sm{min-height:36px;padding:6px 12px;font-size:14px}
+.sec{color:var(--mute);font-size:15px;margin:18px 2px 10px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.item h3{margin:0;font-size:18px}
+.item .meta{color:var(--mute);font-size:14px;margin-top:2px}
+.item .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.pill{font-size:13px;font-weight:700;border-radius:20px;padding:3px 11px;white-space:nowrap;background:var(--gray);color:var(--mute)}
+.p-Intéressé,.p-Client{background:var(--gbg);color:var(--green)}
+.p-Àrappeler{background:var(--abg);color:var(--atx)}
+.p-Injoignable,.p-Pasintéressé,.p-Expiré{background:var(--rbg);color:var(--red)}
+.alert{border-left:5px solid var(--amber)}
+.alert.late{border-left-color:var(--red)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.chips button{flex:none;background:var(--card);color:var(--mute);border:1.5px solid var(--line);font-weight:600;font-size:14px;min-height:38px}
+.chips button[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;z-index:5}
+nav .in{display:flex;width:100%;max-width:760px}
+nav button{flex:1;background:none;border-radius:0;border-top:4px solid transparent;color:var(--mute);font-size:15px;padding:12px 6px 16px;line-height:1.2}
+@media(max-width:480px){nav button{font-size:13px;padding-inline:4px}}
+nav button[aria-current=page]{color:var(--green);border-top-color:var(--green)}
+nav .badge{display:inline-block;min-width:20px;padding:0 6px;border-radius:10px;background:var(--red);color:#fff;font-size:12px;margin-left:4px}
+#banner:not(:empty){background:var(--amber);color:#1b2d5b;padding:10px 16px}
+#banner .in{max-width:760px;margin:0 auto;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;font-weight:600}
+.err{color:var(--red);font-size:14px;margin-top:10px}
+.login{max-width:440px;margin:24px auto}
+.cred{background:var(--gray);border-radius:12px;padding:12px;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
+.empty{color:var(--mute);text-align:center;padding:26px 10px}
+dialog{border:0;border-radius:18px;padding:0;width:min(520px,94vw);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:#0b1430aa}
+dialog form{padding:20px}
+dialog h2{margin:0 0 4px;font-size:22px}
+.dacts{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}
+.note{font-size:13px;color:var(--mute);margin-top:8px}
+.toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 18px;border-radius:12px;font-size:15px;z-index:9;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast{display:flex;align-items:center;width:max-content;max-width:92vw}
+.toast.on{opacity:1;pointer-events:auto}
+.toast button{background:none;color:var(--amber);min-height:36px;padding:4px 8px;margin-left:10px;text-decoration:underline}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line)}
+th{color:var(--mute);font-weight:600;font-size:13px}
+td.n,th.n{text-align:right;white-space:nowrap}
+.scroll{overflow-x:auto}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header><div class="in"><h1 id="title">OptiCom</h1><p id="sub">Connexion en cours…</p></div></header>
+<div id="banner"></div>
+<main id="main"><div class="card empty" id="boot">Chargement…</div></main>
+<nav id="nav" hidden><div class="in" id="navin"></div></nav>
+<div class="toast" id="toast" role="status"></div>
+
+<dialog id="dlg"><form id="dform" method="dialog"></form></dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const FONCTIONS=['Promoteur','Directeur / gérant','Représentant','Employé','Autre'];
+const CANAUX=['WhatsApp','Appel','E-mail','Facebook','Instagram','LinkedIn','Visite','Autre'];
+const STATUTS=['Prospecté','Intéressé','À rappeler','Injoignable','Pas intéressé'];
+const OBJ=50, MIN=30, ALERT_DAYS=7;
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>iso(new Date());
+const parse=s=>{const [y,m,d]=String(s).split('-').map(Number);return new Date(y,m-1,d)};
+const fr=s=>s?parse(s).toLocaleDateString('fr-FR'):'—';
+const addMonths=(s,n)=>{const d=parse(s);d.setMonth(d.getMonth()+Number(n||0));return iso(d)};
+const daysTo=s=>Math.round((parse(s)-parse(today()))/864e5);
+const money=n=>Math.round(Number(n)||0).toLocaleString('fr-FR').replace(/ | /g,' ')+' FCFA';
+const cls=s=>'p-'+String(s).replace(/\s/g,'');
+const MOIS=new Date().toLocaleDateString('fr-FR',{month:'long'});
+const monthKey=s=>String(s||'').slice(0,7);
+const curMonth=today().slice(0,7);
+
+const CFG=window.OPTICOM_CONFIG||{};
+let sb=null,me=null,isAdmin=false,viewing=null;
+let profile=null,prospects=[],tab='dashboard',filter='Tous',pq='',cq='';
+let team=null; // admin : [{p:commercial, ps:[...]}]
+const COM_TABS=['dashboard','prospects','clients','compte'],ADMIN_TABS=['agence','equipe','compte'];
+const LOGIN_URL=()=>location.href.split('#')[0];
+
+function toast(t,label,fn){const e=$('#toast');e.textContent=t;if(label){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>{e.classList.remove('on');fn()};e.append(b)}e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),label?6000:2200)}
+
+// --- derived data
+const clients=()=>prospects.filter(p=>p.statut==='Client');
+function hist(c){return (c.histRenouv||[]).map(h=>typeof h==='string'?{date:h,offre:c.offre,montant:+c.montant||0,duree:String(c.duree||12)}:h)}
+function endBefore(c,k){let e=addMonths(c.dateSouscription,Number(c.duree)||12);for(const h of hist(c).slice(0,k)){const st=h.date>e?h.date:e;e=addMonths(st,Number(h.duree)||12)}return e}
+function endDate(c){return endBefore(c,hist(c).length)}
+function commission(c){const m=Number(c.montant)||0;return {sig:m*.10,ren:hist(c).reduce((s,h)=>s+(+h.montant||0)*.05,0)}}
+function caClient(c){return (+c.montant||0)+hist(c).reduce((s,h)=>s+(+h.montant||0),0)}
+function sigThisMonth(list){return list.filter(c=>monthKey(c.dateSouscription)===curMonth)}
+function renThisMonth(list){return list.flatMap(c=>hist(c).filter(h=>monthKey(h.date)===curMonth))}
+function alerts(list){return list.map(c=>({c,end:endDate(c),d:daysTo(endDate(c))})).filter(x=>x.d<=ALERT_DAYS).sort((a,b)=>a.d-b.d)}
+
+// --- Base de données (Supabase)
+const fromDb=r=>({id:r.id,owner:r.owner,entreprise:r.entreprise,interlocuteur:r.interlocuteur||'',fonction:r.fonction||'',telephone:r.telephone||'',canal:r.canal||'',statut:r.statut,note:r.note||'',date:r.date,ts:r.created_at||'',offre:r.offre||'',montant:r.montant==null?'':Number(r.montant),duree:r.duree==null?'':String(r.duree),dateSouscription:r.date_souscription||'',histRenouv:r.hist_renouv||[]});
+const toDb=p=>({entreprise:String(p.entreprise||'').trim(),interlocuteur:p.interlocuteur||null,fonction:p.fonction||null,telephone:p.telephone||null,canal:p.canal||null,statut:p.statut||'Prospecté',note:p.note||null,date:p.date||today(),offre:p.offre||null,montant:p.montant===''||p.montant==null?null:Number(p.montant),duree:p.duree?Number(p.duree):null,date_souscription:p.dateSouscription||null,hist_renouv:hist(p)});
+const ownerId=()=>viewing?viewing.user_id:me;
+function chk({data,error}){if(error)throw error;return data}
+async function fetchAll(q){let out=[],i=0;for(;;){const d=chk(await q().range(i,i+999));out=out.concat(d);if(d.length<1000)return out;i+=1000}}
+async function loadProspects(uid){return (await fetchAll(()=>sb.from('prospects').select('*').eq('owner',uid).order('created_at'))).map(fromDb)}
+async function saveProspect(p){const row=toDb(p);const r=p.id?await sb.from('prospects').update(row).eq('id',p.id).select().single():await sb.from('prospects').insert({...row,owner:ownerId()}).select().single();return fromDb(chk(r))}
+async function delProspect(id){chk(await sb.from('prospects').delete().eq('id',id))}
+
+// --- Render shell
+function setHeader(t,s){$('#title').textContent=t;$('#sub').textContent=s}
+function renderNav(){
+  let tabs;
+  if(isAdmin&&!viewing)tabs=[['agence','Vue agence'],['equipe','Commerciaux'],['compte','Mon compte']];
+  else{const al=alerts(clients()).length;tabs=[['dashboard','Dashboard'],['prospects','Prospects'],['clients','Clients &amp; Commissions'+(al?'<span class="badge">'+al+'</span>':'')]];if(!viewing)tabs.push(['compte','Mon compte'])}
+  $('#navin').innerHTML=tabs.map(([k,l])=>`<button data-tab="${k}" ${tab===k?'aria-current="page"':''}>${l}</button>`).join('');
+  $('#nav').hidden=false;
+  $('#banner').innerHTML=viewing?`<div class="in"><span>Vous consultez l’espace de ${esc(viewing.prenom)} ${esc(viewing.nom||'')}</span><button class="sm ghost" id="back">Retour à l’équipe</button></div>`:'';
+}
+function render(){
+  if(!me){renderLogin();return}
+  const ok=isAdmin&&!viewing?ADMIN_TABS:COM_TABS.filter(t=>!(viewing&&t==='compte'));
+  if(!ok.includes(tab))tab=ok[0];
+  renderNav();
+  ({dashboard:renderDash,prospects:renderProspects,clients:renderClients,agence:renderAgence,equipe:renderEquipe,compte:renderCompte})[tab]();
+  if(location.hash.slice(1)!==tab)history.replaceState(null,'','#'+tab);
+}
+function renderLogin(msg){
+  setHeader('OptiCom','Espace de connexion');
+  $('#nav').hidden=true;$('#banner').innerHTML='';
+  $('#main').innerHTML=`<form class="card login" id="login">
+    <h2 style="margin:0 0 4px;font-size:22px">Connexion à votre espace</h2>
+    <div class="lbl">Utilisez l’adresse e-mail et le mot de passe fournis par l’agence.</div>
+    <label for="l-mail">Adresse e-mail</label><input id="l-mail" type="email" required autocomplete="username" inputmode="email">
+    <label for="l-pass">Mot de passe</label><input id="l-pass" type="password" required autocomplete="current-password">
+    <button class="primary" id="l-btn">Se connecter</button>
+    <div class="err" id="l-err" role="alert">${esc(msg||'')}</div>
+    <div class="note">Mot de passe oublié ? Demandez à l’administrateur de l’agence de vous en définir un nouveau.</div></form>`;
+}
+function renderSetup(){
+  setHeader('OptiCom','Configuration à terminer');$('#nav').hidden=true;
+  $('#main').innerHTML='<div class="card"><b>La base de données n’est pas encore reliée.</b><p class="note">Renseignez l’adresse du projet Supabase et la clé « anon public » dans le fichier config.js.</p></div>';
+}
+
+function renderDash(){
+  const t=today(),list=prospects.filter(p=>p.date===t);
+  const cl=clients(),newC=sigThisMonth(cl),ren=renThisMonth(cl);
+  const caMonth=newC.reduce((s,c)=>s+(+c.montant||0),0)+ren.reduce((s,h)=>s+(+h.montant||0),0);
+  const sig=newC.reduce((s,c)=>s+(+c.montant||0)*.1,0),rv=ren.reduce((s,h)=>s+(+h.montant||0)*.05,0);
+  const cnt=s=>prospects.filter(p=>p.statut===s).length;
+  const al=alerts(cl);
+  setHeader('Bonjour, '+(profile.prenom||''),new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}).replace(/^./,c=>c.toUpperCase())+` · Objectif : ${MIN} à ${OBJ} prospects/jour`);
+  const pct=Math.min(100,list.length/OBJ*100);
+  $('#main').innerHTML=`
+  <div class="card"><div class="row"><span class="lbl">Prospectés aujourd’hui</span><b class="big" style="font-size:22px">${list.length} / ${OBJ}</b></div>
+    <div class="bar"><i style="width:${pct}%"></i></div>
+    <div class="note">${list.length>=MIN?'Objectif minimum atteint, bravo.':`Encore ${MIN-list.length} pour atteindre le minimum de ${MIN}.`}</div></div>
+  ${al.length?`<div class="card alert ${al[0].d<0?'late':''}"><b>${al.length} client${al.length>1?'s':''} à relancer</b><div class="note" style="margin:4px 0 10px">Abonnement terminé ou qui se termine dans les ${ALERT_DAYS} jours.</div><button class="sm ghost" data-tab="clients">Voir les relances</button></div>`:''}
+  <div class="grid">
+    <div class="card"><div class="lbl">À rappeler</div><div class="big">${cnt('À rappeler')}</div></div>
+    <div class="card"><div class="lbl">Intéressés</div><div class="big">${cnt('Intéressé')}</div></div>
+    <div class="card"><div class="lbl">Injoignables</div><div class="big">${cnt('Injoignable')}</div></div>
+    <div class="card"><div class="lbl">Nouveaux clients (mois)</div><div class="big">${newC.length}</div></div>
+  </div>
+  <div class="card"><div class="lbl">Chiffre d’affaires généré · ${MOIS}</div><div class="big">${money(caMonth)}</div></div>
+  <div class="card"><div class="lbl">Commissions gagnées · ${MOIS}</div><div class="big green">${money(sig+rv)}</div>
+    <div class="row" style="margin-top:8px"><span>Signatures (10 %)</span><b>${money(sig)}</b></div>
+    <div class="row"><span>Renouvellements (5 %)</span><b>${money(rv)}</b></div></div>
+  <div class="card"><div class="row"><span class="lbl">Prospects au total</span><b>${prospects.filter(p=>p.statut!=='Client').length}</b></div><div class="row"><span class="lbl">Clients au portefeuille</span><b>${cl.length}</b></div><div class="row"><span class="lbl">Taux de conversion</span><b>${prospects.length?Math.round(cl.length/prospects.length*100):0} %</b></div></div>`;
+}
+
+function prospectCard(p){
+  return `<div class="card item" data-id="${esc(p.id)}"><div class="row"><h3>${esc(p.entreprise)}</h3><span class="pill ${cls(p.statut)}">${esc(p.statut)}</span></div>
+  <div class="meta">${esc(p.interlocuteur||'—')} · ${esc(p.fonction)} · ${esc(p.canal)}</div>
+  <div class="meta">${esc(p.telephone||'')}${p.telephone?' · ':''}Prospecté le ${fr(p.date)}</div>
+  ${p.note?`<div class="note">${esc(p.note)}</div>`:''}
+  <div class="acts"><select class="sm st" aria-label="Changer le statut" style="width:auto;min-height:36px;padding:4px 10px;font-size:14px">${STATUTS.map(s=>`<option ${s===p.statut?'selected':''}>${s}</option>`).join('')}</select>
+  <button class="sm ok conv">Convertir en client</button><button class="sm ghost edit">Modifier</button></div></div>`;
+}
+function renderProspects(){
+  setHeader('Prospection du jour','Date ajoutée automatiquement · '+fr(today()));
+  const t=today(),open=prospects.filter(p=>p.statut!=='Client');
+  const q=pq.toLowerCase();
+  let list=open.filter(p=>(filter==='Tous'||(filter==="Aujourd’hui"?p.date===t:p.statut===filter))&&(!q||(p.entreprise+' '+p.interlocuteur+' '+p.telephone).toLowerCase().includes(q)));
+  list.sort((a,b)=>(b.date+b.ts).localeCompare(a.date+a.ts));
+  const f=["Aujourd’hui",'Tous',...STATUTS];
+  $('#main').innerHTML=`
+  <form class="card" id="padd">${prospectFields({})}<button class="primary">+ Ajouter le prospect</button></form>
+  <div class="sec"><span>Mes prospects (${list.length})</span></div>
+  <input id="pq" type="search" placeholder="Rechercher une entreprise, un nom, un numéro" value="${esc(pq)}" style="margin-bottom:10px">
+  <div class="chips">${f.map(x=>`<button type="button" data-f="${x}" aria-pressed="${x===filter}">${x}</button>`).join('')}</div>
+  <div style="margin-top:12px">${list.map(prospectCard).join('')||'<div class="card empty">Aucun prospect ici pour l’instant.</div>'}</div>`;
+}
+function prospectFields(p){
+  return `<label for="f-ent">Nom de l’entreprise</label><input id="f-ent" name="entreprise" required placeholder="Ex. Entreprise A" value="${esc(p.entreprise)}">
+  <label for="f-int">Interlocuteur contacté</label><input id="f-int" name="interlocuteur" placeholder="Nom et prénom" value="${esc(p.interlocuteur)}">
+  <div class="two"><div><label for="f-fn">Fonction</label><select id="f-fn" name="fonction">${FONCTIONS.map(x=>`<option ${x===p.fonction?'selected':''}>${x}</option>`).join('')}</select></div>
+  <div><label for="f-tel">Téléphone / contact</label><input id="f-tel" name="telephone" placeholder="+229 …" value="${esc(p.telephone)}"></div>
+  <div><label for="f-can">Canal</label><select id="f-can" name="canal">${CANAUX.map(x=>`<option ${x===p.canal?'selected':''}>${x}</option>`).join('')}</select></div>
+  <div><label for="f-st">Statut</label><select id="f-st" name="statut">${STATUTS.map(x=>`<option ${x===p.statut?'selected':''}>${x}</option>`).join('')}</select></div></div>
+  <label for="f-note">Note (facultatif)</label><input id="f-note" name="note" placeholder="Ex. rappeler jeudi matin" value="${esc(p.note)}">`;
+}
+
+function renderClients(){
+  setHeader('Clients & Commissions','Bascule auto. Prospect → Client à la souscription');
+  const cl=clients();
+  const ca=cl.reduce((s,c)=>s+caClient(c),0);
+  const com=cl.reduce((s,c)=>{const k=commission(c);return s+k.sig+k.ren},0);
+  const al=alerts(cl);
+  const q=cq.toLowerCase();
+  const list=cl.filter(c=>!q||(c.entreprise+' '+c.offre).toLowerCase().includes(q)).sort((a,b)=>b.dateSouscription.localeCompare(a.dateSouscription));
+  $('#main').innerHTML=`
+  <div class="grid"><div class="card"><div class="lbl">CA total généré</div><div class="big">${money(ca)}</div></div>
+  <div class="card"><div class="lbl">Commissions totales</div><div class="big green">${money(com)}</div></div></div>
+  ${al.length?`<div class="sec"><span>À relancer (${al.length})</span></div>`+al.map(({c,end,d})=>`<div class="card item alert ${d<0?'late':''}" data-id="${esc(c.id)}"><div class="row"><h3>${esc(c.entreprise)}</h3><span class="pill ${d<0?'p-Expiré':'p-Àrappeler'}">${d<0?'Expiré depuis '+(-d)+' j':d===0?'Expire aujourd’hui':'Expire dans '+d+' j'}</span></div>
+    <div class="meta">Fin d’abonnement le ${fr(end)} · ${esc(c.interlocuteur||'')} ${esc(c.telephone||'')}</div>
+    <div class="acts"><button class="sm ok renew">Renouvelé</button></div></div>`).join(''):''}
+  <div class="sec"><span>Détail par client (${list.length})</span></div>
+  <input id="cq" type="search" placeholder="Rechercher un client ou une offre" value="${esc(cq)}" style="margin-bottom:10px">
+  ${list.map(c=>{const k=commission(c),H=hist(c),n=H.length;return `<div class="card item" data-id="${esc(c.id)}"><div class="row"><h3>${esc(c.entreprise)}</h3><span class="pill p-Client">Client</span></div>
+    <div class="meta">Converti le ${fr(c.dateSouscription)} · Offre : ${esc(c.offre||'—')} · ${esc(c.duree)} mois</div>
+    <div class="meta">${esc(c.interlocuteur||'')} · ${esc(c.telephone||'')} · Fin le ${fr(endDate(c))}</div>
+    <div class="row" style="margin-top:8px"><span>Montant / abonnement</span><b>${money(c.montant)}</b></div>
+    <div class="row"><span>Commission signature 10 %</span><b>${money(k.sig)}</b></div>
+    <div class="row"><span>Renouvellements 5 % (×${n})</span><b>${money(k.ren)}</b></div>
+    ${n?`<div class="note" style="margin-top:6px">${H.map((h,i)=>`Renouvellement ${i+1} · le ${fr(h.date)} · ${esc(h.offre||'—')} · ${esc(h.duree)} mois · ${money(h.montant)}`).join('<br>')}</div>`:''}
+    <div class="acts"><button class="sm ok renew">+ Renouvellement</button>${n?'<button class="sm ghost unrenew">Annuler le dernier renouvellement</button>':''}<button class="sm ghost conv">Modifier</button></div></div>`}).join('')||'<div class="card empty">Aucun client pour l’instant. Convertissez un prospect depuis l’onglet Prospects.</div>'}`;
+}
+
+// --- Agency view (owner/editors)
+async function loadTeam(){
+  const coms=await fetchAll(()=>sb.from('commerciaux').select('*').order('created_at'));
+  const all=(await fetchAll(()=>sb.from('prospects').select('*').order('created_at'))).map(fromDb);
+  team=coms.map(p=>({p,ps:all.filter(x=>x.owner===p.user_id)}));
+}
+function needTeam(fn){if(team)return true;$('#main').innerHTML='<div class="card empty">Chargement de l’équipe…</div>';loadTeam().then(()=>{if(tab===fn)render()}).catch(()=>{$('#main').innerHTML='<div class="card empty">Impossible de charger l’équipe. <button class="sm ghost" id="refresh">Réessayer</button></div>'});return false}
+function renderAgence(){
+  setHeader('Vue agence','Toute l’équipe · visible par l’administrateur uniquement');
+  if(!needTeam('agence'))return;
+  const t=today();
+  const rows=team.map(m=>{const cl=m.ps.filter(p=>p.statut==='Client');return{m,today:m.ps.filter(p=>p.date===t).length,pros:m.ps.length-cl.length,cl:cl.length,newC:sigThisMonth(cl).length,com:cl.reduce((s,c)=>{const k=commission(c);return s+k.sig+k.ren},0)}});
+  const allCl=team.flatMap(m=>m.ps.filter(p=>p.statut==='Client').map(c=>({...c,_who:m.p.prenom+' '+(m.p.nom||'')})));
+  const al=alerts(allCl);
+  $('#main').innerHTML=`
+  <div class="grid"><div class="card"><div class="lbl">Commerciaux actifs</div><div class="big">${team.filter(m=>m.p.actif).length}</div></div>
+  <div class="card"><div class="lbl">Prospectés aujourd’hui</div><div class="big">${rows.reduce((s,r)=>s+r.today,0)}</div></div>
+  <div class="card"><div class="lbl">Clients au total</div><div class="big">${allCl.length}</div></div>
+  <div class="card"><div class="lbl">Relances urgentes</div><div class="big" style="color:var(--red)">${al.length}</div></div></div>
+  <div class="sec"><span>Équipe</span><button class="sm ghost" id="refresh">Actualiser</button></div>
+  <div class="card scroll"><table class="stack"><thead><tr><th>Commercial</th><th class="n">Aujourd’hui</th><th class="n">Prospects</th><th class="n">Clients</th><th class="n">Nouveaux (mois)</th><th class="n">Commissions</th></tr></thead><tbody>
+  ${rows.map(r=>`<tr><td><b>${esc(r.m.p.prenom)} ${esc(r.m.p.nom)}</b><br><span class="lbl">${esc(r.m.p.pseudo)}${r.m.p.actif?'':' · désactivé'}</span></td><td class="n">${r.today} / ${OBJ}</td><td class="n">${r.pros}</td><td class="n">${r.cl}</td><td class="n">${r.newC}</td><td class="n">${money(r.com)}</td></tr>`).join('')||'<tr><td colspan="6" class="empty">Aucun commercial pour l’instant. Ajoutez-en depuis l’onglet Commerciaux.</td></tr>'}
+  </tbody></table></div>
+  <div class="sec"><span>Clients à relancer par l’agence (${al.length})</span></div>
+  ${al.map(({c,end,d})=>`<div class="card item alert ${d<0?'late':''}"><div class="row"><h3>${esc(c.entreprise)}</h3><span class="pill ${d<0?'p-Expiré':'p-Àrappeler'}">${d<0?'Expiré':'J−'+d}</span></div><div class="meta">Fin le ${fr(end)} · ${esc(c.interlocuteur||'')} ${esc(c.telephone||'')} · Commercial : ${esc(c._who)}</div></div>`).join('')||'<div class="card empty">Aucune relance urgente.</div>'}
+  <div class="sec"><span>Base clients complète (${allCl.length})</span><button class="sm ghost" id="copycsv">Copier en CSV</button></div>
+  <div class="card scroll"><table class="stack"><thead><tr><th>Entreprise</th><th>Contact</th><th>Offre</th><th class="n">Montant</th><th>Fin</th><th>Commercial</th></tr></thead><tbody>
+  ${allCl.map(c=>`<tr><td>${esc(c.entreprise)}</td><td>${esc(c.interlocuteur)} ${esc(c.telephone)}</td><td>${esc(c.offre)}</td><td class="n">${money(c.montant)}</td><td>${fr(endDate(c))}</td><td>${esc(c._who)}</td></tr>`).join('')}
+  </tbody></table></div>`;
+  $('#copycsv').onclick=async()=>{const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const csv=['Entreprise;Interlocuteur;Fonction;Téléphone;Canal;Offre;Montant;Date souscription;Fin abonnement;Commercial',...allCl.map(c=>[c.entreprise,c.interlocuteur,c.fonction,c.telephone,c.canal,c.offre,c.montant,c.dateSouscription,endDate(c),c._who].map(q).join(';'))].join('\n');try{await navigator.clipboard.writeText(csv);toast('Copié : collez-le dans Google Sheets ou Excel')}catch{toast('Copie refusée par le navigateur')}};
+}
+const genPass=()=>{const a='abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';const r=crypto.getRandomValues(new Uint32Array(10));return Array.from(r,x=>a[x%a.length]).join('')};
+const credText=(c,pw)=>`Bonjour ${c.prenom},\nVoici ton accès à ton espace OptiCom :\nLien : ${LOGIN_URL()}\nE-mail : ${c.email}\nMot de passe : ${pw}\nTu pourras changer ton mot de passe dans « Mon compte ».`;
+let lastCred=null;
+function renderEquipe(){
+  setHeader('Commerciaux','Créez et gérez les espaces de vos commerciaux');
+  if(!needTeam('equipe'))return;
+  $('#main').innerHTML=`
+  ${lastCred?`<div class="card alert"><b>Espace créé pour ${esc(lastCred.c.prenom)}</b><div class="note" style="margin-bottom:8px">Envoyez-lui ces informations (WhatsApp, SMS…). Le mot de passe ne sera plus affiché ensuite.</div><div class="cred" id="credtxt">${esc(credText(lastCred.c,lastCred.pw))}</div><div class="acts"><button class="sm ok" id="copycred">Copier le message</button><button class="sm ghost" id="hidecred">J’ai envoyé</button></div></div>`:''}
+  <form class="card" id="addcom"><h2 style="margin:0;font-size:20px">Ajouter un commercial</h2>
+    <div class="two"><div><label for="a-prenom">Prénom</label><input id="a-prenom" name="prenom" required></div><div><label for="a-nom">Nom</label><input id="a-nom" name="nom"></div>
+    <div><label for="a-pseudo">Pseudo / identifiant</label><input id="a-pseudo" name="pseudo" placeholder="Ex. COM-07"></div><div><label for="a-tel">Téléphone</label><input id="a-tel" name="telephone" type="tel" placeholder="+229 …"></div></div>
+    <label for="a-mail">Adresse e-mail (identifiant de connexion)</label><input id="a-mail" name="email" type="email" required autocomplete="off">
+    <label for="a-pass">Mot de passe provisoire</label><input id="a-pass" name="password" required minlength="8" value="${genPass()}" autocomplete="off">
+    <button class="primary" id="a-btn">Créer son espace</button><div class="err" id="a-err" role="alert"></div></form>
+  <div class="sec"><span>Commerciaux (${team.length})</span><button class="sm ghost" id="refresh">Actualiser</button></div>
+  ${team.map(({p,ps})=>`<div class="card item" data-uid="${esc(p.user_id)}"><div class="row"><h3>${esc(p.prenom)} ${esc(p.nom||'')}</h3><span class="pill ${p.actif?'p-Client':'p-Expiré'}">${p.actif?'Actif':'Désactivé'}</span></div>
+    <div class="meta">${esc(p.pseudo||'')}${p.pseudo?' · ':''}${esc(p.email)}${p.telephone?' · '+esc(p.telephone):''}</div>
+    <div class="meta">${ps.filter(x=>x.statut!=='Client').length} prospects · ${ps.filter(x=>x.statut==='Client').length} clients</div>
+    <div class="acts"><button class="sm ok openspace">Ouvrir son espace</button><button class="sm ghost resetpw">Nouveau mot de passe</button><button class="sm ghost toggle">${p.actif?'Désactiver':'Réactiver'}</button></div></div>`).join('')||'<div class="card empty">Aucun commercial pour l’instant.</div>'}`;
+  if(lastCred){$('#copycred').onclick=async()=>{try{await navigator.clipboard.writeText(credText(lastCred.c,lastCred.pw));toast('Message copié')}catch{toast('Copie refusée : sélectionnez le texte')}};$('#hidecred').onclick=()=>{lastCred=null;render()}}
+}
+function renderCompte(){
+  setHeader('Mon compte',isAdmin?'Administrateur':'Espace commercial');
+  $('#main').innerHTML=`<div class="card"><div class="lbl">Connecté avec</div><b>${esc(profile?.email||sessEmail||'')}</b>${profile?`<div class="meta">${esc(profile.prenom)} ${esc(profile.nom||'')} ${profile.pseudo?'· '+esc(profile.pseudo):''}</div>`:''}</div>
+  <form class="card" id="chpw"><h2 style="margin:0;font-size:20px">Changer mon mot de passe</h2>
+    <label for="p-new">Nouveau mot de passe (8 caractères minimum)</label><input id="p-new" type="password" required minlength="8" autocomplete="new-password">
+    <label for="p-new2">Confirmer le mot de passe</label><input id="p-new2" type="password" required minlength="8" autocomplete="new-password">
+    <button class="primary">Enregistrer</button><div class="err" id="p-err" role="alert"></div></form>
+  <button class="ghost" id="logout" style="width:100%">Se déconnecter</button>`;
+}
+
+// --- Dialogs
+function openConvert(p){
+  const f=$('#dform'),c=p.statut==='Client';
+  f.innerHTML=`<h2>${c?'Modifier le client':'Convertir en client'}</h2><div class="lbl">${esc(p.entreprise)}</div>
+  <label for="c-offre">Offre(s) souscrite(s)</label><input id="c-offre" name="offre" required placeholder="Ex. Pack Visibilité" value="${esc(p.offre)}">
+  <div class="two"><div><label for="c-mt">Montant / abonnement (FCFA)</label><input id="c-mt" name="montant" type="number" min="0" step="1000" required value="${esc(p.montant)}"></div>
+  <div><label for="c-dur">Durée (mois)</label><select id="c-dur" name="duree">${[1,3,6,12,24].map(n=>`<option value="${n}" ${String(n)===String(p.duree||12)?'selected':''}>${n} mois</option>`).join('')}</select></div></div>
+  <label for="c-date">Date de souscription</label><input id="c-date" name="dateSouscription" type="date" required value="${esc(p.dateSouscription||today())}">
+  <div class="note">Vous recevrez une alerte ${ALERT_DAYS} jours avant la fin de l’abonnement pour relancer le client.</div>
+  <div class="dacts">${c?'<button type="button" class="ghost" id="unconv">Repasser en prospect</button>':''}<button type="button" class="ghost" value="x" id="cancel">Annuler</button><button class="ok">${c?'Enregistrer':'Valider la souscription'}</button></div>`;
+  f.onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(f));const n={...p,...d,montant:Number(d.montant)||0,statut:'Client',renouvellements:p.renouvellements||0,histRenouv:p.histRenouv||[]};await persist(n,c?'Client mis à jour':'Bravo ! '+p.entreprise+' est maintenant client');$('#dlg').close()};
+  $('#cancel').onclick=()=>$('#dlg').close();
+  if(c)$('#unconv').onclick=async()=>{await persist({...p,statut:'Intéressé'},'Repassé en prospect');$('#dlg').close()};
+  $('#dlg').showModal();
+}
+function openRenew(p){
+  const f=$('#dform'),H=hist(p),last=H[H.length-1]||{offre:p.offre,montant:p.montant,duree:p.duree};
+  const offers=[...new Set(clients().flatMap(c=>[c.offre,...hist(c).map(h=>h.offre)]).filter(Boolean))];
+  f.innerHTML=`<h2>Renouvellement</h2><div class="lbl">${esc(p.entreprise)} · fin actuelle le ${fr(endDate(p))}</div>
+  <label for="r-date">Date du renouvellement</label><input id="r-date" name="date" type="date" required value="${today()}">
+  <label for="r-offre">Pack / offre renouvelé(e)</label><input id="r-offre" name="offre" list="r-offres" required placeholder="Ex. Pack Visibilité" value="${esc(last.offre)}">
+  <datalist id="r-offres">${offers.map(o=>`<option value="${esc(o)}">`).join('')}</datalist>
+  <div class="two"><div><label for="r-mt">Montant (FCFA)</label><input id="r-mt" name="montant" type="number" min="0" step="1000" required value="${esc(last.montant)}"></div>
+  <div><label for="r-dur">Durée (mois)</label><select id="r-dur" name="duree">${[1,3,6,12,24].map(n=>`<option value="${n}" ${String(n)===String(last.duree||12)?'selected':''}>${n} mois</option>`).join('')}</select></div></div>
+  <div class="note" id="r-info"></div>
+  <div class="dacts"><button type="button" class="ghost" id="cancel">Annuler</button><button class="ok">Valider le renouvellement</button></div>`;
+  const info=()=>{const d=$('#r-date').value||today(),e=endDate(p),st=d>e?d:e;$('#r-info').textContent=`Nouvelle fin d’abonnement : ${fr(addMonths(st,$('#r-dur').value))} · commission 5 % : ${money((+$('#r-mt').value||0)*.05)}`};
+  f.oninput=info;info();
+  f.onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(f));const h={date:d.date,offre:d.offre.trim(),montant:Number(d.montant)||0,duree:d.duree};const before={...p};$('#dlg').close();await persist({...p,histRenouv:[...H,h],renouvellements:H.length+1},'Renouvellement enregistré (+5 %)',()=>persist(before,'Renouvellement annulé'))};
+  $('#cancel').onclick=()=>$('#dlg').close();
+  $('#dlg').showModal();
+}
+function openEdit(p){
+  const f=$('#dform');
+  f.innerHTML=`<h2>Modifier le prospect</h2>${prospectFields(p)}<label for="f-date">Date de prospection</label><input id="f-date" name="date" type="date" value="${esc(p.date)}">
+  <div class="dacts"><button type="button" class="ghost" id="del" style="color:var(--red);margin-right:auto">Supprimer</button><button type="button" class="ghost" id="cancel">Annuler</button><button class="ok">Enregistrer</button></div>`;
+  f.onsubmit=async e=>{e.preventDefault();await persist({...p,...Object.fromEntries(new FormData(f))},'Prospect mis à jour');$('#dlg').close()};
+  $('#cancel').onclick=()=>$('#dlg').close();
+  $('#del').onclick=async()=>{if($('#del').dataset.sure){try{await delProspect(p.id)}catch{toast('Suppression impossible');return}prospects=prospects.filter(x=>x.id!==p.id);if(team)for(const m of team)m.ps=m.ps.filter(x=>x.id!==p.id);$('#dlg').close();render();toast('Prospect supprimé')}else{$('#del').dataset.sure=1;$('#del').textContent='Confirmer la suppression'}};
+  $('#dlg').showModal();
+}
+async function persist(p,msg,undo){
+  try{const n=await saveProspect(p);const i=prospects.findIndex(x=>x.id===n.id);i<0?prospects.push(n):prospects[i]=n;if(team){const m=team.find(m=>m.p.user_id===n.owner);if(m){const j=m.ps.findIndex(x=>x.id===n.id);j<0?m.ps.push(n):m.ps[j]=n}}render();undo?toast(msg,'Annuler',undo):toast(msg);return true}
+  catch(e){toast(e?.message?.includes('row-level')?'Accès refusé':'Enregistrement impossible, vérifiez la connexion');return false}
+}
+
+// --- Events
+document.addEventListener('click',async e=>{
+  const t=e.target.closest('[data-tab]');if(t){tab=t.dataset.tab;render();scrollTo(0,0);return}
+  const fb=e.target.closest('[data-f]');if(fb){filter=fb.dataset.f;render();return}
+  const card=e.target.closest('.item[data-id]');if(!card)return;
+  const p=prospects.find(x=>x.id===card.dataset.id);if(!p)return;
+  if(e.target.closest('.conv'))openConvert(p);
+  else if(e.target.closest('.edit'))openEdit(p);
+  else if(e.target.closest('.renew'))openRenew(p);
+  else if(e.target.closest('.unrenew')){const H=hist(p),n=H.length;if(!n)return;const b=e.target.closest('.unrenew');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Confirmer l’annulation';return}await persist({...p,renouvellements:n-1,histRenouv:H.slice(0,-1)},'Dernier renouvellement annulé')}
+});
+document.addEventListener('change',async e=>{
+  if(e.target.matches('.st')){const p=prospects.find(x=>x.id===e.target.closest('.item').dataset.id);if(p)await persist({...p,statut:e.target.value},'Statut mis à jour')}
+});
+document.addEventListener('input',e=>{
+  if(e.target.id==='pq'||e.target.id==='cq'){const id=e.target.id,pos=e.target.selectionStart;id==='pq'?pq=e.target.value:cq=e.target.value;render();const el=document.getElementById(id);el.focus();el.setSelectionRange(pos,pos)}
+});
+document.addEventListener('submit',async e=>{
+  if(e.target.id==='padd'){e.preventDefault();const b=e.target.querySelector('button.primary');b.disabled=true;const d=Object.fromEntries(new FormData(e.target));await persist({...d,date:today()},'Prospect ajouté');b.disabled=false}
+});
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h&&h!==tab&&me){tab=h;render()}});
+
+// --- Connexion, comptes, équipe
+let sessEmail='';
+async function enter(session){
+  me=session.user.id;sessEmail=session.user.email||'';
+  const [adm,com]=await Promise.all([sb.rpc('is_admin'),sb.from('commerciaux').select('*').eq('user_id',me).maybeSingle()]);
+  if(adm.error||com.error)throw adm.error||com.error;
+  isAdmin=!!adm.data;profile=com.data;viewing=null;team=null;
+  if(!isAdmin){
+    if(!profile){await sb.auth.signOut();me=null;renderLogin('Ce compte n’a pas encore d’espace. Contactez l’administrateur.');return}
+    if(!profile.actif){await sb.auth.signOut();me=null;renderLogin('Votre accès a été désactivé. Contactez l’administrateur.');return}
+    prospects=await loadProspects(me);
+  }
+  const h=location.hash.slice(1);tab=(isAdmin?ADMIN_TABS:COM_TABS).includes(h)?h:(isAdmin?'agence':'dashboard');
+  render();
+}
+async function openSpace(uid){
+  const m=team.find(m=>m.p.user_id===uid);if(!m)return;
+  viewing=m.p;profile=m.p;prospects=m.ps;tab='dashboard';filter='Tous';pq='';cq='';render();scrollTo(0,0);
+}
+document.addEventListener('click',async e=>{
+  if(e.target.closest('#back')){viewing=null;profile=null;prospects=[];tab='equipe';render();scrollTo(0,0);return}
+  if(e.target.closest('#refresh')){team=null;render();return}
+  if(e.target.closest('#logout')){await sb.auth.signOut();me=null;isAdmin=false;viewing=null;profile=null;prospects=[];team=null;lastCred=null;history.replaceState(null,'',location.pathname);renderLogin();return}
+  const c=e.target.closest('.item[data-uid]');if(!c)return;
+  const uid=c.dataset.uid,m=team&&team.find(m=>m.p.user_id===uid);if(!m)return;
+  if(e.target.closest('.openspace'))openSpace(uid);
+  else if(e.target.closest('.toggle')){const v=!m.p.actif;const r=await sb.from('commerciaux').update({actif:v}).eq('user_id',uid).select().single();if(r.error){toast('Modification impossible');return}m.p=r.data;render();toast(v?'Accès réactivé':'Accès désactivé : il ne peut plus se connecter')}
+  else if(e.target.closest('.resetpw'))openResetPw(m.p);
+});
+function openResetPw(p){
+  const f=$('#dform'),pw=genPass();
+  f.innerHTML=`<h2>Nouveau mot de passe</h2><div class="lbl">${esc(p.prenom)} ${esc(p.nom||'')} · ${esc(p.email)}</div>
+  <label for="n-pass">Nouveau mot de passe</label><input id="n-pass" name="pw" required minlength="8" value="${pw}" autocomplete="off">
+  <div class="err" id="n-err" role="alert"></div>
+  <div class="dacts"><button type="button" class="ghost" id="cancel">Annuler</button><button class="ok">Définir</button></div>`;
+  f.onsubmit=async e=>{e.preventDefault();const v=$('#n-pass').value;const r=await sb.rpc('admin_set_password',{target:p.user_id,new_password:v});if(r.error){$('#n-err').textContent=r.error.message;return}$('#dlg').close();lastCred={c:p,pw:v};tab='equipe';render();scrollTo(0,0);toast('Mot de passe modifié')};
+  $('#cancel').onclick=()=>$('#dlg').close();
+  $('#dlg').showModal();
+}
+document.addEventListener('submit',async e=>{
+  const id=e.target.id;
+  if(id==='login'){e.preventDefault();const b=$('#l-btn');b.disabled=true;$('#l-err').textContent='';
+    const {data,error}=await sb.auth.signInWithPassword({email:$('#l-mail').value.trim(),password:$('#l-pass').value});
+    if(error){b.disabled=false;$('#l-err').textContent=/invalid/i.test(error.message)?'E-mail ou mot de passe incorrect.':/confirm/i.test(error.message)?'Adresse e-mail non confirmée : contactez l’administrateur.':'Connexion impossible : '+error.message;return}
+    try{await enter(data.session)}catch(err){b.disabled=false;renderLogin('Connexion impossible, réessayez.')}}
+  if(id==='addcom'){e.preventDefault();const b=$('#a-btn');b.disabled=true;$('#a-err').textContent='';
+    const d=Object.fromEntries(new FormData(e.target));d.email=d.email.trim().toLowerCase();
+    try{
+      const tmp=supabase.createClient(CFG.url,CFG.anonKey,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:'opticom-tmp'}});
+      const {data,error}=await tmp.auth.signUp({email:d.email,password:d.password});
+      if(error)throw new Error(/registered|exists/i.test(error.message)?'Cette adresse e-mail a déjà un compte.':error.message);
+      if(!data.user||(data.user.identities&&data.user.identities.length===0))throw new Error('Cette adresse e-mail a déjà un compte.');
+      const row={user_id:data.user.id,email:d.email,prenom:d.prenom.trim(),nom:d.nom.trim()||null,pseudo:d.pseudo.trim()||null,telephone:d.telephone.trim()||null};
+      const r=await sb.from('commerciaux').insert(row).select().single();if(r.error)throw r.error;
+      team.push({p:r.data,ps:[]});lastCred={c:r.data,pw:d.password};render();scrollTo(0,0);toast('Espace créé');
+    }catch(err){b.disabled=false;$('#a-err').textContent=err.message||'Création impossible'}}
+  if(id==='chpw'){e.preventDefault();const a=$('#p-new').value;if(a!==$('#p-new2').value){$('#p-err').textContent='Les deux mots de passe ne sont pas identiques.';return}
+    const {error}=await sb.auth.updateUser({password:a});if(error){$('#p-err').textContent=error.message;return}e.target.reset();toast('Mot de passe modifié')}
+});
+
+// --- Démarrage
+(async()=>{
+  if(!window.supabase||!CFG.url||!CFG.anonKey||/VOTRE/.test(CFG.url)){renderSetup();return}
+  sb=supabase.createClient(CFG.url,CFG.anonKey,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'opticom-auth'}});
+  try{const {data}=await sb.auth.getSession();if(data.session)await enter(data.session);else renderLogin()}
+  catch{renderLogin('Connexion au serveur impossible. Vérifiez votre connexion internet.')}
+})();
+}
+</script>
+</body>
+</html>
